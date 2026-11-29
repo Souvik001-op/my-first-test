@@ -1,0 +1,19 @@
+name: 5 Minute Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get video tool
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Go live for 5 minutes
+        env:
+          YT_STREAM_KEY: ${{ secrets.YT_STREAM_KEY }}
+        run: |
+          wget -O bunny.mp4 "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4"
+          timeout 5m ffmpeg -re -stream_loop -1 -i bunny.mp4 -c copy -f flv "rtmp://a.rtmp.youtube.com/live2/${YT_STREAM_KEY}" || true
+          
